@@ -1,0 +1,91 @@
+.confirmation-page {
+  padding: 2rem;
+  font-family: 'Segoe UI', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ticket {
+  background: #fff;
+  border: 2px dashed #ccc;
+  padding: 2rem;
+  width: 100%;
+  max-width: 600px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  margin-bottom: 1rem;
+}
+
+.ticket.confirmed {
+  border-color: green;
+}
+
+.ticket.rejected {
+  border-color: red;
+}
+
+.ticket-details {
+  margin-top: 1rem;
+}
+
+.message {
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+.home-btn {
+  margin-top: 1.5rem;
+  padding: 0.7rem 1.5rem;
+  font-size: 1rem;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.home-btn:hover {
+  background-color: #0056b3;
+}
+
+.support-note {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+
+@media print {
+  /* Hide navigation, buttons, and other non-essential elements */
+  .home-btn, .print-btn, .support-note {
+    display: none;
+  }
+
+  /* Add styling for printed ticket */
+  .confirmation-page {
+    font-family: 'Arial', sans-serif;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid #000;
+  }
+
+  .ticket {
+    border: 2px solid #000;
+    padding: 15px;
+    margin-bottom: 10px;
+  }
+
+  .ticket h2 {
+    font-size: 24px;
+  }
+
+  .ticket-details {
+    margin-top: 10px;
+  }
+
+  .ticket-details p {
+    font-size: 16px;
+    margin-bottom: 5px;
+  }
+}

@@ -1,0 +1,80 @@
+.ticket-page {
+    padding: 30px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f5f5;
+  }
+  
+  .ticket-page h2 {
+    text-align: center;
+    color: #2b7a2b;
+    margin-bottom: 20px;
+  }
+  
+  .ticket-layout {
+    background-color: #e5fbe5;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #b3e6b3;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    box-shadow: 0 0 8px rgba(0, 128, 0, 0.15);
+  }
+  
+  .ticket-layout h3 {
+    text-align: center;
+    color: #1a661a;
+    margin-bottom: 15px;
+  }
+  
+  .ticket-layout table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background-color: white;
+  }
+  
+  .ticket-layout table td {
+    padding: 10px;
+    border: 1px solid #91d491;
+    font-size: 14px;
+    color: #333;
+  }
+  
+  .ticket-layout table tr:nth-child(even) {
+    background-color: #f0fff0;
+  }
+  
+  .ticket-layout table tr:nth-child(odd) {
+    background-color: #e0ffe0;
+  }
+  
+  .qr-code {
+    text-align: center;
+    margin-top: 20px;
+  }
+  
+  .qr-code h4 {
+    margin-bottom: 10px;
+    color: #2b7a2b;
+  }
+  
+  .download-button {
+    margin-top: 30px;
+    display: block;
+    background-color: #2b7a2b;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: auto;
+    margin-right: auto;
+    transition: background-color 0.3s ease;
+  }
+  
+  .download-button:hover {
+    background-color: #1e5e1e;
+  }
+  

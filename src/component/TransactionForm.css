@@ -1,0 +1,245 @@
+/* ========== Form Input Styling ========== */
+
+.quick-access-buttons {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.quick-btn {
+  padding: 12px 24px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.quick-btn:hover {
+  background-color: #0056b3;
+  transform: translateY(-2px);
+}
+
+.quick-btn:active {
+  transform: translateY(1px);
+}
+
+/* ========== Main Form Grid Layout ========== */
+.form-container {
+  display: grid;
+  place-items: center; /* Centers everything in the container */
+  width: 100%;
+  height: 100vh; /* Full viewport height */
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.form-group {
+  background-color: #ffffff; /* White background for the form */
+  padding: 20px;
+  border: 2px solid #007bff; /* Border like ticket */
+  border-radius: 12px; /* Rounded corners */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Light shadow for depth */
+  max-width: 450px; /* Limit max width */
+  width: 100%; /* Full width but constrained to max-width */
+  box-sizing: border-box;
+  display: grid;
+  grid-gap: .61rem;
+  background: #e8f5e9;
+  padding: 25px;
+  border-radius: 12px;
+  font-family: 'Arial', sans-serif;
+  max-width: 700px; /* Reduced width for better readability */
+  margin: 30px auto;
+  color: #333;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Label styling */
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #333;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+/* Input styling */
+.form-group input {
+  padding: 12px 16px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  background-color: #f9f9f9;
+}
+
+.form-group input:focus {
+  border-color: #3b82f6;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); /* Blue glow on focus */
+}
+
+/* Button styling */
+.form-group button {
+  background-color: #28a745;
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  margin-top: 20px;
+}
+
+.form-group button:hover {
+  background-color: #218838;
+  transform: translateY(-2px);
+}
+
+.form-group button:active {
+  transform: translateY(1px);
+}
+
+/* ========== Ticket Layout Styling ========== */
+.ticket-layout {
+  background: #e8f5e9;
+  padding: 25px;
+  border-radius: 12px;
+  font-family: 'Arial', sans-serif;
+  max-width: 700px; /* Reduced width for better readability */
+  margin: 30px auto;
+  color: #333;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+}
+
+.ticket-layout table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.ticket-layout td {
+  border: 1px solid #81c784;
+  padding: 8px 12px;
+  font-size: 14px;
+  text-align: left;
+  background-color: #f1f8e9;
+}
+
+.ticket-layout th {
+  background-color: #66bb6a;
+  color: white;
+  font-size: 16px;
+  padding: 10px;
+}
+
+/* ========== Transaction Ticket Styling ========== */
+.transaction-ticket {
+  background-color: #ffffff;
+  padding: 25px;
+  border: 2px solid #007bff;
+  border-radius: 12px;
+  max-width: 700px; /* Reduced width */
+  margin: 20px auto;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.transaction-ticket h3 {
+  font-size: 28px;
+  color: #007bff;
+  margin-bottom: 18px;
+}
+
+.transaction-ticket p {
+  font-size: 18px;
+  color: #333;
+  margin: 12px 0;
+}
+
+.transaction-ticket strong {
+  font-weight: bold;
+  color: #007bff;
+}
+
+/* ========== QR Code Container ========== */
+.qr-code-container {
+  margin-top: 25px;
+  padding: 15px;
+  background-color: #f9f9f9;
+  border-radius: 10px;
+  display: inline-block;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.qr-code {
+  margin-top: 20px;
+  text-align: center;
+}
+
+/* ========== Ticket Button ========== */
+.transaction-ticket button {
+  background-color: #28a745;
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 25px;
+  font-size: 16px;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.transaction-ticket button:hover {
+  background-color: #218838;
+  transform: translateY(-2px);
+}
+
+.transaction-ticket button:active {
+  transform: translateY(1px);
+}
+
+/* ========== Responsive Design ========== */
+@media (max-width: 768px) {
+  .ticket-layout {
+    padding: 20px;
+    margin: 15px;
+    max-width: 90%; /* Allow more space on smaller screens */
+  }
+
+  .transaction-ticket {
+    padding: 20px;
+    margin: 15px;
+    max-width: 90%; /* Allow more space on smaller screens */
+  }
+
+  .transaction-ticket h3 {
+    font-size: 24px;
+  }
+
+  .transaction-ticket p {
+    font-size: 16px;
+  }
+
+  .transaction-ticket button {
+    font-size: 14px;
+    padding: 10px 20px;
+  }
+
+  .form-group input {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .quick-btn {
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+}
