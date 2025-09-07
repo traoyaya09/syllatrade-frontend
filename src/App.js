@@ -34,7 +34,7 @@ function App() {
     <Router>
       <Layout>
         <Routes>
-          {/* Landing page redirects to login */}
+          {/* Landing/Login Routes */}
           <Route
             path="/"
             element={
@@ -43,8 +43,6 @@ function App() {
               </AuthRedirectRoute>
             }
           />
-
-          {/* Auth Routes */}
           <Route
             path="/login"
             element={
@@ -79,7 +77,15 @@ function App() {
           />
           <Route path="/auth" element={<Auth />} />
 
-          {/* User Protected Routes */}
+          {/* Protected User Routes */}
+          <Route
+            path="/transaction-form"
+            element={
+              <ProtectedRoute>
+                <TransactionForm />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/profile"
             element={
@@ -128,16 +134,8 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/transaction-form"
-            element={
-              <ProtectedRoute>
-                <TransactionForm />
-              </ProtectedRoute>
-            }
-          />
 
-          {/* Admin Protected Routes */}
+          {/* Protected Admin Routes */}
           <Route
             path="/admin"
             element={
