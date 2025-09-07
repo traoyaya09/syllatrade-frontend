@@ -1,0 +1,41 @@
+// src/services/authApi.js
+import axios from "axios";
+
+const API_BASE_URL = "https://your-backend-api.com/api"; // Replace with your backend URL
+
+// Login function
+export const loginUser = async ({ identifier, password }) => {
+  try {
+    const response = await axios.post(`${API_BASE_URL}/auth/login`, {
+      identifier,
+      password,
+    });
+    // Optionally, save token here if you want central handling
+    // localStorage.setItem("userToken", response.data.token);
+    return response.data;
+  } catch (error) {
+    // Throw error so component can handle it
+    throw error;
+  }
+};
+
+// Register function
+export const registerUser = async ({ name, email, phoneNumber, password }) => {
+  try {
+    const response = await axios.post(`${API_BASE_URL}/auth/register`, {
+      name,
+      email,
+      phoneNumber,
+      password,
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// Optional: helper to get current user token
+export const getToken = () => localStorage.getItem("userToken");
+
+// Optional: helper to logout
+export const logoutUser = () => localStorage.removeItem("userToken");

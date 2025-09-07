@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import './confirmationPage.css';
+import '../style/confirmationPage.css';
 
 const ConfirmationPage = () => {
   const location = useLocation();

@@ -1,18 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import QrScanner from '../component/QrScanner';
-import './VerifyWithdrawal.css';
+import '../style/VerifyWithdrawal.css';
+import { AuthContext } from '../context/authcontext';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
 const VerifyWithdrawal = () => {
   const navigate = useNavigate();
+  const { token } = useContext(AuthContext); // ✅ AuthContext token
   const [transactionId, setTransactionId] = useState('');
   const [verificationResult, setVerificationResult] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [isConfirmed, setIsConfirmed] = useState(false);
+
+  if (!token) {
+    navigate('/login');
+    return null;
+  }
+
+  const authHeaders = { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } };
 
   const handleScanSuccess = async (data) => {
     let parsedData;
@@ -33,8 +42,13 @@ const VerifyWithdrawal = () => {
     setTransactionId(tid);
     setIsLoading(true);
     setErrorMessage('');
+
     try {
-      const { data: resData } = await axios.post(`${API_BASE_URL}/transactions/verify`, { transactionId: tid });
+      const { data: resData } = await axios.post(
+        `${API_BASE_URL}/transactions/verify`,
+        { transactionId: tid },
+        authHeaders
+      );
       setVerificationResult({ status: 'Verified', ...resData.transaction });
     } catch (error) {
       console.error('Error verifying transaction:', error);
@@ -49,7 +63,12 @@ const VerifyWithdrawal = () => {
 
   const handleConfirmWithdrawal = async () => {
     try {
-      const { data } = await axios.post(`${API_BASE_URL}/transactions/confirm-withdrawal`, { transactionId });
+      const { data } = await axios.post(
+        `${API_BASE_URL}/transactions/confirm-withdrawal`,
+        { transactionId },
+        authHeaders
+      );
+
       const updatedResult = { ...verificationResult, status: 'Withdrawn', message: data.message };
       setVerificationResult(updatedResult);
       setIsConfirmed(true);
@@ -76,7 +95,12 @@ const VerifyWithdrawal = () => {
 
   const handleRejectTransaction = async () => {
     try {
-      const { data } = await axios.post(`${API_BASE_URL}/transactions/reject`, { transactionId });
+      const { data } = await axios.post(
+        `${API_BASE_URL}/transactions/reject`,
+        { transactionId },
+        authHeaders
+      );
+
       const updatedResult = { ...verificationResult, status: 'Rejected', message: data.message };
       setVerificationResult(updatedResult);
 
@@ -150,9 +174,8 @@ const VerifyWithdrawal = () => {
 
       {errorMessage && <p className="error">{errorMessage}</p>}
       <button className="back-btn" onClick={() => navigate(-1)}>
-  Back
-</button>
-
+        Back
+      </button>
     </div>
   );
 };

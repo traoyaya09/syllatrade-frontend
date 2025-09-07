@@ -1,0 +1,76 @@
+/* Navbar.css */
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #1e293b; /* Dark blue-gray */
+  padding: 0.75rem 1.5rem;
+  color: #f8fafc; /* Light text */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.nav-brand h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+  color: #f8fafc;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nav-link {
+  color: #f8fafc;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.nav-link:hover {
+  color: #38bdf8; /* Light blue on hover */
+}
+
+.nav-btn {
+  background-color: #3b82f6; /* Blue button */
+  border: none;
+  color: #f8fafc;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.nav-btn:hover {
+  background-color: #2563eb; /* Darker blue on hover */
+}
+
+.nav-user {
+  margin-right: 0.5rem;
+  font-weight: 500;
+}
+
+/* Responsive: Stack nav links on small screens */
+@media (max-width: 600px) {
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .nav-links {
+    flex-direction: column;
+    width: 100%;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .nav-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

@@ -1,40 +1,60 @@
-import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState, useContext } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
-import './ticketpage.css';
+import QRCode from 'qrcode';
+import '../style/ticketpage.css';
+import { getTransactionById as fetchTransactionById } from '../services/api';
+import { AuthContext } from '../context/authcontext';
 
 const TicketPage = () => {
-  const { state } = useLocation();
+  const { transactionId } = useParams();
   const navigate = useNavigate();
-  const transaction = state?.transaction;
-  const [loading, setLoading] = useState(false);
+  const { token } = useContext(AuthContext); // ✅ AuthContext token
+  const [transaction, setTransaction] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [pdfLoading, setPdfLoading] = useState(false);
 
-  if (!transaction) {
-    return (
-      <div className="ticket-page">
-        <h3>No transaction found</h3>
-        <button onClick={() => navigate('/')}>Go Back</button>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+
+    const fetchTransaction = async () => {
+      try {
+        const data = await fetchTransactionById(transactionId, token); // Pass token
+        if (data) {
+          if (!data.qrCode) {
+            const qrData = `Transaction ID: ${data.transactionId}\nSender: ${data.senderName}\nReceiver: ${data.receiverName}\nAmount: ${data.usdAmount} USD`;
+            data.qrCode = await QRCode.toDataURL(qrData);
+          }
+          setTransaction(data);
+        } else {
+          setTransaction(null);
+        }
+      } catch (error) {
+        console.error('Failed to fetch transaction:', error);
+        setTransaction(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (transactionId) fetchTransaction();
+    else setLoading(false);
+  }, [transactionId, token, navigate]);
 
   const generateTicket = async () => {
-    setLoading(true);
+    if (!transaction) return;
+    setPdfLoading(true);
 
     try {
       const ticketElement = document.getElementById('ticket');
       if (!ticketElement) throw new Error('Ticket element not found.');
-
-      // Ensure DOM is fully rendered
       await new Promise(resolve => setTimeout(resolve, 500));
 
-      const canvas = await html2canvas(ticketElement, {
-        scale: 3,
-        useCORS: true,
-        logging: true,
-      });
-
+      const canvas = await html2canvas(ticketElement, { scale: 3, useCORS: true });
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -46,10 +66,22 @@ const TicketPage = () => {
     } catch (error) {
       console.error('PDF generation failed:', error);
       alert('Failed to generate the ticket. Please try again.');
+    } finally {
+      setPdfLoading(false);
     }
-
-    setLoading(false);
   };
+
+  if (loading) return <p>Loading transaction...</p>;
+
+  if (!transaction) {
+    return (
+      <div className="ticket-page">
+        <h3>Transaction not found</h3>
+        <button onClick={() => navigate(-1)}>Back</button>
+        <button onClick={() => navigate('/tickets')}>History</button>
+      </div>
+    );
+  }
 
   return (
     <div className="ticket-page">
@@ -84,27 +116,25 @@ const TicketPage = () => {
             </tr>
             <tr>
               <td><strong>Deposit Office</strong></td>
-              <td>{transaction.depositOffice}</td>
+              <td>{transaction.depositOffice || 'N/A'}</td>
               <td><strong>Withdrawal Office</strong></td>
-              <td>{transaction.withdrawalOffice}</td>
+              <td>{transaction.withdrawalOffice || 'N/A'}</td>
             </tr>
             <tr>
               <td><strong>Send Date</strong></td>
-              <td>{transaction.sendDate}</td>
+              <td>{transaction.sendDate || 'N/A'}</td>
               <td><strong>Collect Date</strong></td>
-              <td>{transaction.collectDate}</td>
+              <td>{transaction.collectDate || 'N/A'}</td>
             </tr>
             <tr>
               <td><strong>Bank</strong></td>
-              <td>{transaction.bank}</td>
+              <td>{transaction.bank || 'N/A'}</td>
               <td><strong>USD Amount</strong></td>
               <td>{transaction.usdAmount}</td>
             </tr>
             <tr>
               <td><strong>CNY Amount</strong></td>
-              <td>{transaction.cnyAmount} CNY</td>
-              <td><strong>Payable Amount</strong></td>
-              <td>{transaction.cnyAmount} CNY</td>
+              <td>{transaction.cnyAmount}</td>
             </tr>
           </tbody>
         </table>
@@ -112,18 +142,22 @@ const TicketPage = () => {
         {transaction.qrCode && (
           <div className="qr-code">
             <h4>QR Code</h4>
-            <img src={transaction.qrCode} alt="QR Code" style={{ width: '120px', marginTop: '10px' }} />
+            <img
+              src={transaction.qrCode}
+              alt="QR Code"
+              style={{ width: '120px', marginTop: '10px' }}
+            />
           </div>
         )}
       </div>
 
-      <button onClick={generateTicket} className="download-button" disabled={loading}>
-        {loading ? 'Generating PDF...' : 'Download Ticket as PDF'}
-      </button>
-
-      <button className="back-btn" onClick={() => navigate(-1)}>
-        Back
-      </button>
+      <div className="ticket-actions">
+        <button onClick={generateTicket} disabled={pdfLoading}>
+          {pdfLoading ? 'Generating PDF...' : 'Download Ticket as PDF'}
+        </button>
+        <button onClick={() => navigate('/tickets')}>History</button>
+        <button onClick={() => navigate(-1)}>Back</button>
+      </div>
     </div>
   );
 };

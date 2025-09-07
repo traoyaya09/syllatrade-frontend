@@ -1,0 +1,171 @@
+/* =======================================
+   Overall Page Layout
+======================================= */
+.verify-withdrawal {
+  width: 100%;
+  max-width: 650px;
+  margin: 40px auto;
+  padding: 30px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.1);
+  font-family: 'Roboto', sans-serif;
+}
+
+/* Header Styling */
+.header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.header h2 {
+  font-size: 26px;
+  color: #333;
+  font-weight: 600;
+}
+
+.header p {
+  font-size: 18px;
+  color: #555;
+  font-weight: 400;
+  margin-bottom: 10px;
+}
+
+/* QR Scanner Container */
+.scanner-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.scanner-container img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+/* Loading State */
+.loading {
+  text-align: center;
+  font-size: 20px;
+  color: #007bff;
+  font-weight: 500;
+  margin-top: 20px;
+  animation: loadingAnimation 2s infinite;
+}
+
+@keyframes loadingAnimation {
+  0% { color: #007bff; }
+  50% { color: #17a2b8; }
+  100% { color: #007bff; }
+}
+
+/* Transaction Verification Result */
+.verification-result {
+  background: #f1f7ff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  margin-top: 30px;
+}
+
+.verification-result h3 {
+  text-align: center;
+  color: #007bff;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 25px;
+}
+
+.transaction-info p {
+  font-size: 16px;
+  color: #333;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.transaction-info strong {
+  color: #007bff;
+}
+
+/* =======================================
+   Action Buttons (Verify/Confirm/Reject)
+======================================= */
+button.action-btn {
+  background-color: #28a745;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  margin: 6px 0;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+button.action-btn:hover {
+  background-color: #218838;
+}
+
+button.action-btn:disabled {
+  background-color: #e0e0e0;
+  color: #777;
+  cursor: not-allowed;
+}
+
+/* Pagination container */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center; /* center vertically */
+  margin: 20px 0;
+  gap: 6px;
+  flex-wrap: nowrap; /* prevent wrapping to multiple lines */
+  overflow-x: auto; /* allow horizontal scroll on small screens */
+  padding: 4px 0;
+}
+
+/* Pagination buttons */
+.pagination button {
+  background-color: #007bff;
+  color: white;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s ease;
+  white-space: nowrap; /* prevent text from breaking */
+}
+
+.pagination button:hover {
+  background-color: #0056b3;
+}
+
+.pagination button:disabled {
+  background-color: #e0e0e0;
+  color: #777;
+  cursor: not-allowed;
+}
+
+/* Active page styling */
+.pagination .active-page {
+  background-color: #28a745;
+  color: white;
+  font-weight: 600;
+}
+
+/* Ellipsis styling */
+.pagination .ellipsis {
+  padding: 6px 10px;
+  font-size: 14px;
+  color: #555;
+  pointer-events: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .pagination button {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+}

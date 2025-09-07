@@ -1,0 +1,32 @@
+.ticket-btn {
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 6px 12px;
+  transition: background-color 0.3s ease;
+}
+
+.ticket-btn:disabled {
+  background-color: #e0e0e0;
+  color: #777;
+  cursor: not-allowed;
+}
+
+.ticket-btn-primary {
+  background-color: #28a745;
+  color: white;
+}
+
+.ticket-btn-primary:hover:not(:disabled) {
+  background-color: #218838;
+}
+
+.ticket-btn-secondary {
+  background-color: #007bff;
+  color: white;
+}
+
+.ticket-btn-secondary:hover:not(:disabled) {
+  background-color: #0056b3;
+}

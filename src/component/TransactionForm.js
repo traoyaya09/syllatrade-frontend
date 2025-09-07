@@ -1,28 +1,32 @@
-import React, { useState } from 'react';
-import { createTransaction } from '../services/api';
-import { useNavigate } from 'react-router-dom';
-import './TransactionForm.css';
+// TransactionForm.jsx
+import React, { useState, useContext } from "react";
+import { createTransaction } from "../services/api";
+import { useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/authcontext";
+import "../style/TransactionForm.css";
 
 const TransactionForm = () => {
   const navigate = useNavigate();
+  const { token } = useContext(AuthContext); // ✅ get token from AuthContext
+
   const [formData, setFormData] = useState({
-    serialNumber: '',
-    senderName: '',
-    receiverName: '',
-    autoCode: '',
-    senderContact: '',
-    receiverContact: '',
-    depositOffice: '',
-    withdrawalOffice: '',
-    sendDate: '',
-    collectDate: '',
-    bank: '',
-    usdAmount: '',
-    cnyAmount: ''
+    serialNumber: "",
+    senderName: "",
+    receiverName: "",
+    autoCode: "",
+    senderContact: "",
+    receiverContact: "",
+    depositOffice: "",
+    withdrawalOffice: "",
+    sendDate: "",
+    collectDate: "",
+    bank: "",
+    usdAmount: "",
+    cnyAmount: "",
   });
 
-  const [loading, setLoading] = useState(false); // For loading state
-  const [error, setError] = useState(''); // For error handling
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -32,223 +36,78 @@ const TransactionForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError('');
-  
-    if (!formData.serialNumber || !formData.senderName || !formData.receiverName || !formData.usdAmount || !formData.cnyAmount) {
-      setError('Please fill in all required fields.');
+    setError("");
+
+    // Validate required fields
+    const requiredFields = ["serialNumber", "senderName", "receiverName", "usdAmount", "cnyAmount"];
+    const missingFields = requiredFields.filter((field) => !formData[field]);
+    if (missingFields.length > 0) {
+      setError("Please fill in all required fields.");
       setLoading(false);
       return;
     }
-  
+
     try {
-      const response = await createTransaction(formData);
-      const transaction = response.data;
-  
-      // Save transaction to localStorage
-      const history = JSON.parse(localStorage.getItem('ticketHistory')) || [];
-      history.unshift(transaction); // add to beginning
-      localStorage.setItem('ticketHistory', JSON.stringify(history));
-  
-      navigate('/ticket', { state: { transaction } });
-    } catch (error) {
-      console.error('Error creating transaction:', error);
-      setError('An error occurred while creating the transaction. Please try again.');
+      if (!token) throw new Error("You must be logged in to create a transaction.");
+
+      // Pass token to API
+      const createResponse = await createTransaction(formData, token);
+      console.log("API response:", createResponse);
+
+      if (!createResponse?.transactionId) throw new Error("Transaction creation failed");
+
+      const transactionId = createResponse.transactionId;
+
+      // Save to localStorage history
+      const history = JSON.parse(localStorage.getItem("ticketHistory")) || [];
+      history.unshift(createResponse);
+      localStorage.setItem("ticketHistory", JSON.stringify(history));
+
+      // Redirect to the ticket page
+      navigate(`/ticket/${transactionId}`);
+    } catch (err) {
+      console.error("Transaction submission error:", err);
+      setError(err.message || "An error occurred while processing the transaction.");
     } finally {
       setLoading(false);
     }
   };
-  
 
-   
   const handleVerifyWithdrawal = () => {
-    navigate('/verify');
+    navigate("/verify");
   };
-
- 
 
   return (
     <div className="transaction-form">
       <h2>Deposit Money</h2>
 
-      {/* Quick Access Buttons */}
       <div className="quick-access-buttons">
-        
-        <button onClick={() => navigate('/tickets')}>View Ticket History</button>
-
+        <button onClick={() => navigate("/tickets")}>View Ticket History</button>
         <button onClick={handleVerifyWithdrawal} className="quick-btn">
           Verify Withdrawal
         </button>
       </div>
 
-      {error && <p className="error-message">{error}</p>} {/* Display error message if any */}
+      {error && <p className="error-message">{error}</p>}
 
       <form onSubmit={handleSubmit}>
-        {/* Form Fields */}
-        <div className="form-group">
-          <label htmlFor="serialNumber">Serial Number</label>
-          <input
-            type="text"
-            id="serialNumber"
-            name="serialNumber"
-            placeholder="Enter Serial Number"
-            value={formData.serialNumber}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="senderName">Sender Name</label>
-          <input
-            type="text"
-            id="senderName"
-            name="senderName"
-            placeholder="Enter Sender Name"
-            value={formData.senderName}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="receiverName">Receiver Name</label>
-          <input
-            type="text"
-            id="receiverName"
-            name="receiverName"
-            placeholder="Enter Receiver Name"
-            value={formData.receiverName}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="autoCode">Auto Code (Optional)</label>
-          <input
-            type="text"
-            id="autoCode"
-            name="autoCode"
-            placeholder="Enter Auto Code"
-            value={formData.autoCode}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="senderContact">Sender Contact</label>
-          <input
-            type="text"
-            id="senderContact"
-            name="senderContact"
-            placeholder="Enter Sender Contact"
-            value={formData.senderContact}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="receiverContact">Receiver Contact</label>
-          <input
-            type="text"
-            id="receiverContact"
-            name="receiverContact"
-            placeholder="Enter Receiver Contact"
-            value={formData.receiverContact}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="depositOffice">Deposit Office</label>
-          <input
-            type="text"
-            id="depositOffice"
-            name="depositOffice"
-            placeholder="Enter Deposit Office"
-            value={formData.depositOffice}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="withdrawalOffice">Withdrawal Office</label>
-          <input
-            type="text"
-            id="withdrawalOffice"
-            name="withdrawalOffice"
-            placeholder="Enter Withdrawal Office"
-            value={formData.withdrawalOffice}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="sendDate">Send Date</label>
-          <input
-            type="date"
-            id="sendDate"
-            name="sendDate"
-            value={formData.sendDate}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="collectDate">Collect Date</label>
-          <input
-            type="date"
-            id="collectDate"
-            name="collectDate"
-            value={formData.collectDate}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="bank">Bank</label>
-          <input
-            type="text"
-            id="bank"
-            name="bank"
-            placeholder="Enter Bank"
-            value={formData.bank}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="usdAmount">USD Amount</label>
-          <input
-            type="number"
-            id="usdAmount"
-            name="usdAmount"
-            placeholder="Enter USD Amount"
-            value={formData.usdAmount}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="cnyAmount">CNY Amount</label>
-          <input
-            type="number"
-            id="cnyAmount"
-            name="cnyAmount"
-            placeholder="Enter CNY Amount"
-            value={formData.cnyAmount}
-            onChange={handleChange}
-            required
-          />
-        </div>
+        {Object.entries(formData).map(([key, value]) => (
+          <div className="form-group" key={key}>
+            <label htmlFor={key}>{key.replace(/([A-Z])/g, " $1")}</label>
+            <input
+              type={key.includes("Amount") ? "number" : key.includes("Date") ? "date" : "text"}
+              id={key}
+              name={key}
+              placeholder={`Enter ${key.replace(/([A-Z])/g, " $1")}`}
+              value={value}
+              onChange={handleChange}
+              required={["serialNumber", "senderName", "receiverName", "usdAmount", "cnyAmount"].includes(key)}
+            />
+          </div>
+        ))}
 
         <button type="submit" disabled={loading} className="submit-btn">
-          {loading ? (
-            <div className="spinner"></div> // Add a spinner for the loading state
-          ) : (
-            'Generate QR Code'
-          )}
+          {loading ? <div className="spinner"></div> : "Generate QR Code"}
         </button>
       </form>
     </div>

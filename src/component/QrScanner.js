@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
-import './QrScanner.css';
+import '../style/QrScanner.css';
 
 const QrScanner = ({ onScanSuccess = () => {} }) => {
   const [scanError, setScanError] = useState('');
@@ -8,85 +8,50 @@ const QrScanner = ({ onScanSuccess = () => {} }) => {
   const [isCameraReady, setIsCameraReady] = useState(false);
   const inputFileRef = useRef(null);
   const qrRegionId = 'html5qr-code-full-region';
+  const html5QrCodeRef = useRef(null);
 
   useEffect(() => {
     if (mode !== 'camera') return;
 
-    const checkCamera = async () => {
+    let isMounted = true;
+
+    const initCamera = async () => {
       try {
         const devices = await Html5Qrcode.getCameras();
-        if (devices && devices.length > 0) {
-          setIsCameraReady(true);
-
-          const html5QrCode = new Html5Qrcode(qrRegionId);
-          html5QrCode.start(
-            { facingMode: 'environment' },
-            {
-              fps: 10,
-              qrbox: { width: 250, height: 250 },
-            },
-            (decodedText) => {
-              onScanSuccess(decodedText);
-              html5QrCode.stop();
-            },
-            (error) => {
-              console.warn('QR scanning error:', error);
-            }
-          );
-
-          return () => {
-            html5QrCode.stop().catch(() => {});
-          };
-        } else {
+        if (!devices || devices.length === 0) {
           setScanError('No camera devices found.');
+          return;
         }
+
+        if (!isMounted) return;
+
+        setIsCameraReady(true);
+        html5QrCodeRef.current = new Html5Qrcode(qrRegionId);
+
+        await html5QrCodeRef.current.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 250 } },
+          (decodedText) => {
+            onScanSuccess(decodedText);
+            html5QrCodeRef.current.stop().catch(() => {});
+          },
+          (error) => {
+            console.warn('QR scanning error:', error);
+          }
+        );
       } catch (err) {
-        console.error('Camera check error:', err);
+        console.error('Camera init error:', err);
         setScanError('Camera access denied or unavailable.');
       }
     };
 
-    checkCamera();
+    initCamera();
+
+    return () => {
+      isMounted = false;
+      html5QrCodeRef.current?.stop().catch(() => {});
+    };
   }, [mode, onScanSuccess]);
-
-  const createQrWorker = () => {
-    const workerBlob = new Blob([`
-      self.onmessage = function(e) {
-        const { imageData, width, height } = e.data;
-        importScripts('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js');
-        try {
-          const result = jsQR(imageData, width, height);
-          if (result) {
-            self.postMessage({ success: true, data: result.data });
-          } else {
-            self.postMessage({ success: false, error: 'No QR code found.' });
-          }
-        } catch (err) {
-          self.postMessage({ success: false, error: err.message });
-        }
-      };
-    `], { type: 'application/javascript' });
-
-    return new Worker(URL.createObjectURL(workerBlob));
-  };
-
-  const decodeWithWorker = (imageData, width, height) => {
-    return new Promise((resolve, reject) => {
-      const worker = createQrWorker();
-      worker.postMessage({ imageData, width, height });
-
-      worker.onmessage = (e) => {
-        const { success, data, error } = e.data;
-        worker.terminate();
-        success ? resolve(data) : reject(error);
-      };
-
-      worker.onerror = (e) => {
-        worker.terminate();
-        reject(e.message);
-      };
-    });
-  };
 
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
@@ -98,17 +63,19 @@ const QrScanner = ({ onScanSuccess = () => {} }) => {
       image.src = reader.result;
       image.onload = async () => {
         const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d');
         canvas.width = image.width;
         canvas.height = image.height;
+        const context = canvas.getContext('2d');
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
 
         try {
-          const result = await decodeWithWorker(imageData.data, canvas.width, canvas.height);
+          // Use html5-qrcode built-in decode function for simplicity
+          const result = await Html5Qrcode.getCameras().then(() => {
+            return Html5Qrcode.scanFileV2(file, true);
+          });
           onScanSuccess(result);
         } catch (err) {
-          console.error('Worker decoding error:', err);
+          console.error('File decoding error:', err);
           setScanError(typeof err === 'string' ? err : 'Failed to decode QR code.');
         }
       };
@@ -123,15 +90,17 @@ const QrScanner = ({ onScanSuccess = () => {} }) => {
       </div>
 
       <div className="mode-toggle">
-        <button onClick={() => setMode('camera')} disabled={mode === 'camera'}>Use Camera</button>
-        <button onClick={() => setMode('upload')} disabled={mode === 'upload'}>Upload Image</button>
+        <button onClick={() => setMode('camera')} disabled={mode === 'camera'}>
+          Use Camera
+        </button>
+        <button onClick={() => setMode('upload')} disabled={mode === 'upload'}>
+          Upload Image
+        </button>
       </div>
 
       {scanError && <p className="error">{scanError}</p>}
 
-      {mode === 'camera' && isCameraReady && (
-        <div id={qrRegionId} style={{ width: '100%' }} />
-      )}
+      {mode === 'camera' && isCameraReady && <div id={qrRegionId} style={{ width: '100%' }} />}
 
       {mode === 'upload' && (
         <div className="upload-scanner">
