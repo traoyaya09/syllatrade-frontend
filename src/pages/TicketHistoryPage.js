@@ -187,9 +187,9 @@ const TicketHistoryPage = () => {
 
                 {user.role === "admin" && (
                   <td className="admin-actions">
-                    <button onClick={() => handleAdminAction("verify", ticket)} disabled={isDisabled || loading}>
+                    {/*<button onClick={() => handleAdminAction("verify", ticket)} disabled={isDisabled || loading}>
                       {loading ? "..." : "Verify"}
-                    </button>
+                    </button>*/}
                     <button onClick={() => handleAdminAction("confirm", ticket)} disabled={isDisabled || loading}>
                       {loading ? "..." : "Confirm"}
                     </button>

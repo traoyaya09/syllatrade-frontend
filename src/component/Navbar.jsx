@@ -23,6 +23,9 @@ const Navbar = () => {
             <Link to="/profile" className="nav-link">
               Profile
             </Link>
+            <Link to="/transaction-form" className="nav-link">
+              transaction
+            </Link>
             <Link to="/tickets" className="nav-link">
               Ticket History
             </Link>
