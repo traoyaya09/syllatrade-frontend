@@ -190,6 +190,7 @@ const TicketHistoryPage = () => {
                     {/*<button onClick={() => handleAdminAction("verify", ticket)} disabled={isDisabled || loading}>
                       {loading ? "..." : "Verify"}
                     </button>*/}
+                    
                     <button onClick={() => handleAdminAction("confirm", ticket)} disabled={isDisabled || loading}>
                       {loading ? "..." : "Confirm"}
                     </button>
